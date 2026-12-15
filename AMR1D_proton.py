@@ -106,9 +106,10 @@ for t in range(STEPS+1):
     print(f"t = {t:2d}  x0 = {x0:6.2f} fm  nodes = {MESH.count:3d}  "
           f"peak AMR = {max(values):.3f} MV  peak uniform = {uniform_peak(MESH.count, x0):.3f} MV")
 
-uniform_count = round(L0/FINE)+1
+smallest = min(min(b - a for a, b in zip(h[2], h[2][1:])) for h in history)   # smallest interval used by AMR
+uniform_count = round(L0/smallest)+1
 print(f"exact peak : {potential(0, 0):.3f} MV")
-print(f"uniform mesh with h = {FINE} fm : {uniform_count} nodes")
+print(f"uniform mesh with h = {smallest:.3f} fm : {uniform_count} nodes")
 print(f"AMR mesh : {min(len(h[2]) for h in history)} to {max(len(h[2]) for h in history)} nodes")
 
 # figure 1 : potential and mesh at 3 instants, full box (top) and zoom on the proton (bottom)
@@ -158,7 +159,7 @@ plt.savefig('AMR proton mesh vs time.png')
 # figure 3 : number of nodes, AMR vs uniform
 plt.figure(figsize=(8, 5))
 plt.plot([h[0] for h in history], [len(h[2]) for h in history], 'o-', label='AMR')
-plt.axhline(uniform_count, color='red', linestyle='--', label=f'uniform with h = {FINE} fm')
+plt.axhline(uniform_count, color='red', linestyle='--', label=f'uniform with h = {smallest:.3f} fm')
 plt.yscale('log')
 plt.title('Number of nodes')
 plt.xlabel('Time step')
